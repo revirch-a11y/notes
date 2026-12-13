@@ -23,6 +23,8 @@
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans);overscroll-behavior:none}
+html,body{position:fixed;inset:0;overflow:hidden;width:100%}
+button,a{touch-action:manipulation}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -103,10 +105,10 @@ nav.bar button.on{color:var(--paper);font-weight:500}nav.bar button.on i{backgro
 .err{color:var(--ss);font-size:12px;min-height:16px}
 @keyframes fade{from{opacity:0}}
 /* lock */
-.lock{position:fixed;inset:0;padding:calc(56px + var(--st)) 28px calc(28px + var(--sb));display:flex;flex-direction:column;background:var(--ink)}
+.lock{position:fixed;inset:0;height:100%;overflow:hidden;touch-action:none;padding:calc(56px + var(--st)) 28px calc(28px + var(--sb));display:flex;flex-direction:column;background:var(--ink)}
 .dots{display:flex;gap:10px;margin-top:22px}.dots span{width:26px;height:3px;background:var(--rule)}.dots span.on{background:var(--paper)}
 .pad3{margin-top:auto;border:1px solid var(--rule);border-radius:4px;display:grid;grid-template-columns:repeat(3,1fr)}
-.pad3 button{height:72px;font-family:var(--mono);font-size:26px;display:flex;align-items:center;justify-content:center}
+.pad3 button{height:72px;touch-action:none;-webkit-user-select:none;font-family:var(--mono);font-size:26px;display:flex;align-items:center;justify-content:center}
 .pad3 button:active{background:var(--card)}
 .pad3 button:not(:nth-child(3n+1)){border-left:1px solid var(--rule)}
 .pad3 button:nth-child(n+4){border-top:1px solid var(--rule)}
@@ -260,7 +262,7 @@ async function vaultCreate(code) {
   const k = await kek(code, salt);
   await dbPut('vaults', { id, salt, wrapped: await encr(k, raw), created: Date.now() });
   const dek = await importDek(raw);
-  const idx = { v: 1, seq: 0, people: [], settings: { autolock: 0, lastBackup: 0, decoyId: null } };
+  const idx = { v: 1, seq: 0, people: [], settings: { lockAfter: -1, lastBackup: 0, decoyId: null } };
   await dbPut('recs', { id: id + '/index', ...(await encr(dek, te.encode(JSON.stringify(idx)))) });
   return { id, dek, idx };
 }
@@ -411,18 +413,20 @@ function renderLock(mode) {
     <h1 class="h1big" style="font-size:64px">TOP—TIER</h1>
     <span class="muted" style="margin-top:6px;font-size:15px">${title}</span>
     <div class="dots" id="dots">${'<span></span>'.repeat(6)}</div>
-    <div class="err" id="lockmsg" style="margin-top:12px">${mode === 'unlock' && fails ? `ใส่ผิดแล้ว ${fails} ครั้ง` : ''}</div>
+    <div class="err" id="lockmsg" style="margin-top:12px;height:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${mode === 'unlock' && fails ? `ใส่ผิดแล้ว ${fails} ครั้ง` : ''}</div>
     ${mode === 'setup' ? `<p class="muted" style="font-size:12.5px;line-height:1.6;margin:4px 0 0">รูปทุกไฟล์จะถูกเข้ารหัสด้วยรหัสนี้ ถ้าลืมรหัส จะไม่มีทางกู้รูปคืนได้</p>
       <button class="btn" style="margin-top:14px;align-self:flex-start" data-a="importBackup">${ic('upload', 18)}กู้จากไฟล์สำรอง</button>` : ''}
     <div class="pad3">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k =>
       k === 'del' ? `<button aria-label="ลบ" data-k="del" style="color:var(--muted)">${ic('back', 24)}</button>` :
         k === '' ? (mode === 'confirm' ? `<button data-k="restart" style="font-size:12px;font-family:var(--sans);color:var(--muted)">เริ่มใหม่</button>` : '<button disabled></button>') :
           `<button data-k="${k}">${k}</button>`).join('')}</div>
-    <span class="mono dimc" style="font-size:10.5px;margin-top:14px">ล็อกเองเมื่อออกจากแอป</span>
+    
   </div>`;
   code = '';
-  $('#lockbox').onclick = e => {
-    const b = e.target.closest('[data-k]'); if (!b || busy) return;
+  const box = $('#lockbox');
+  box.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  box.onpointerdown = e => {
+    const b = e.target.closest('[data-k]'); if (!b || busy || b.disabled) return; e.preventDefault();
     const k = b.dataset.k;
     if (k === 'del') code = code.slice(0, -1);
     else if (k === 'restart') { setupFirst = null; return renderLock('setup'); }
@@ -526,7 +530,7 @@ function applyDisguiseMeta() {
 }
 function openVault(v) {
   S.vid = v.id; S.dek = v.dek; S.idx = v.idx;
-  S.idx.settings = Object.assign({ autolock: 0, lastBackup: 0, decoyId: null }, S.idx.settings);
+  S.idx.settings = Object.assign({ lockAfter: -1, lastBackup: 0, decoyId: null }, S.idx.settings);
   S.view = 'home'; S.filter = 'all'; S.q = ''; S.searching = false; S.show18 = false;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   render(); startSlides();
@@ -701,10 +705,10 @@ const tg = on => `<span class="tg ${on ? 'on' : ''}"><span></span></span>`;
 const chev = v => `<span class="mono muted row" style="font-size:11px;gap:2px;flex-shrink:0">${v}${ic('chev', 15, 2)}</span>`;
 const prow = (a, icn, t, sub, right) => `<button class="prow" data-a="${a}">${ic(icn, 20)}<span class="t"><b>${t}</b><small>${sub}</small></span>${right}</button>`;
 function privacyHTML() {
-  const st = S.idx.settings; const al = { 0: 'ทันที', 60: '1 นาที', 300: '5 นาที' }[st.autolock] || 'ทันที';
-  const checks = [true, LS.get('wipe', false), !!st.decoyId || LS.get('disguise', false), LS.get('blur', true), st.lastBackup && (!st.dirty || Date.now() - st.lastBackup < 14 * 864e5)];
+  const st = S.idx.settings; const al = { '-1': 'ปิด', 0: 'ทันที', 60: '1 นาที', 300: '5 นาที' }[st.lockAfter] || 'ปิด';
+  const checks = [st.lockAfter !== -1, LS.get('wipe', false), !!st.decoyId || LS.get('disguise', false), LS.get('blur', true), st.lastBackup && (!st.dirty || Date.now() - st.lastBackup < 14 * 864e5)];
   const score = checks.filter(Boolean).length; const log = LS.get('log', []);
-  const tip = !checks[4] ? 'สำรองข้อมูลเพื่อเพิ่มคะแนน' : !checks[2] ? 'ตั้งรหัสหลอกหรือเปิดโหมดพราง' : !checks[1] ? 'เปิดลบเมื่อใส่รหัสผิด 10 ครั้ง' : 'ตั้งค่าครบแล้ว';
+  const tip = !checks[0] ? 'เปิดล็อกอัตโนมัติเพื่อเพิ่มคะแนน' : !checks[4] ? 'สำรองข้อมูลเพื่อเพิ่มคะแนน' : !checks[2] ? 'ตั้งรหัสหลอกหรือเปิดโหมดพราง' : !checks[1] ? 'เปิดลบเมื่อใส่รหัสผิด 10 ครั้ง' : 'ตั้งค่าครบแล้ว';
   return `<div class="screen"><div class="pad" style="padding-top:22px;display:flex;flex-direction:column;gap:22px">
   <div style="display:flex;flex-direction:column;gap:4px"><span class="lbl">TOP—TIER / ตั้งค่า</span><h1 style="margin:0;font-size:30px;font-weight:600">ความเป็นส่วนตัว</h1></div>
   <div style="padding:14px 16px;border:1px solid var(--rule);border-radius:4px;display:flex;flex-direction:column;gap:10px">
@@ -712,7 +716,7 @@ function privacyHTML() {
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">${[0, 1, 2, 3, 4].map(i => `<span style="height:4px;background:${i < score ? 'var(--god)' : 'var(--rule)'}"></span>`).join('')}</div>
   </div>
   <div><span class="lbl">การล็อก</span><div class="dl" style="margin-top:6px">
-    ${prow('autolock', 'lock', 'ล็อกอัตโนมัติ', 'เมื่อออกจากแอปหรือสลับแอป', chev(al))}
+    ${prow('autolock', 'lock', 'ล็อกอัตโนมัติ', st.lockAfter === -1 ? 'ปิดอยู่ · ล็อกเองได้ที่ปุ่มแม่กุญแจ' : 'เมื่อออกจากแอปหรือสลับแอป', chev(al))}
     ${prow('wipe', 'trash', 'ใส่รหัสผิด 10 ครั้ง', 'ลบคลังทั้งหมดทันที', tg(LS.get('wipe', false)))}
     ${prow('changeCode', 'edit', 'เปลี่ยนรหัส', 'ไม่ต้องเข้ารหัสรูปใหม่', chev(''))}
   </div></div>
@@ -995,7 +999,7 @@ const ACT = {
   slideshow: () => { const p = P(S.pid); const ims = p.media.filter(m => m.type === 'image' && m.tab !== 'adult'); if (!ims.length) return toast('ยังไม่มีรูปในแท็บผลงานหรือรูป'); openViewer(p, ims, 0, true); },
   tierPick: d => tierPick(P(d.id)),
   exportTier: () => exportTier(),
-  autolock: async () => { const st = S.idx.settings; const o = [0, 60, 300]; st.autolock = o[(o.indexOf(st.autolock) + 1) % o.length]; await saveIdx(); render(true); },
+  autolock: async () => { const st = S.idx.settings; const o = [-1, 0, 60, 300]; st.lockAfter = o[(o.indexOf(st.lockAfter) + 1) % o.length]; await saveIdx(); render(true); },
   wipe: () => { const v = !LS.get('wipe', false); LS.set('wipe', v); render(true); if (v) toast('ระวัง: ใส่รหัสผิด 10 ครั้งติดกัน คลังจะถูกลบถาวร', 3500); },
   changeCode: () => changeCode(),
   decoy: () => decoy(),
@@ -1017,13 +1021,13 @@ document.addEventListener('visibilitychange', () => {
     S.hiddenAt = Date.now();
     if (LS.get('blur', true)) document.body.classList.add('veiled');
     document.querySelectorAll('video').forEach(v => v.pause());
-    if (unlocked() && !(S.idx.settings.autolock > 0) && Date.now() > (S.holdUntil || 0)) lockNow();
+    if (unlocked() && S.idx.settings.lockAfter === 0 && Date.now() > (S.holdUntil || 0)) lockNow();
   } else {
-    if (unlocked() && S.idx.settings.autolock > 0 && Date.now() - S.hiddenAt > S.idx.settings.autolock * 1000 && Date.now() > (S.holdUntil || 0)) lockNow();
+    if (unlocked() && S.idx.settings.lockAfter > 0 && Date.now() - S.hiddenAt > S.idx.settings.lockAfter * 1000 && Date.now() > (S.holdUntil || 0)) lockNow();
     setTimeout(() => document.body.classList.remove('veiled'), 60);
   }
 });
-window.addEventListener('pagehide', () => { if (unlocked() && Date.now() > (S.holdUntil || 0)) lockNow(); });
+window.addEventListener('pagehide', () => { if (unlocked() && S.idx.settings.lockAfter === 0 && Date.now() > (S.holdUntil || 0)) lockNow(); });
 
 /* ========== fullscreen viewer (original files, no downscaling) ========== */
 const V = { p: null, list: [], i: 0, url: null, show: true, slide: false, timer: null, z: { s: 1, x: 0, y: 0 } };
