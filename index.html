@@ -325,7 +325,7 @@ body[data-theme=velvet] nav.bar button i{display:none}
 .hrow::-webkit-scrollbar{display:none}
 .hcard{flex:0 0 128px;display:flex;flex-direction:column;gap:6px;text-align:left}
 .hcard .ph{height:172px}
-.sbtn{flex:1;height:50px;border-radius:var(--r,4px);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.sbtn{flex:1;white-space:nowrap;height:50px;border-radius:var(--r,4px);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
 .sbtn.pri{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600}
 .hold18 img{transition:filter .25s,transform .25s}
 .hold18.reveal img{filter:none!important;transform:none!important;transition:filter 1.6s ease-in,transform 1.6s ease-in}
@@ -413,6 +413,97 @@ body[data-theme=noir] .secttl .t,body[data-theme=neon] .secttl .t{font-size:22px
 .tspin{position:absolute;left:50%;top:50%;margin:-14px 0 0 -14px;z-index:4}
 .tempty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 40px;text-align:center;color:#fffc}
 body.tokmode nav.bar{background:#000c;border-color:#ffffff1a}
+/* ===== reveal modes ===== */
+.fxc{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none}
+.torch{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--tx,50%) var(--ty,45%),transparent 0,transparent var(--tr,70px),rgba(255,200,140,.06) calc(var(--tr,70px) + 10px),rgba(0,0,0,.965) calc(var(--tr,70px) * 2.3));transition:--tr .3s}
+.torch.idle{animation:torchPulse 2.4s ease-in-out infinite}
+@keyframes torchPulse{50%{--tr:84px}}
+@property --tr{syntax:'<length>';inherits:false;initial-value:70px}
+.torch::after{content:'';position:absolute;left:var(--tx,50%);top:var(--ty,45%);width:calc(var(--tr,70px) * 2);height:calc(var(--tr,70px) * 2);transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 60px 10px rgba(255,190,120,.12) inset;animation:torchFlick 3s infinite}
+@keyframes torchFlick{0%,100%{opacity:.9}47%{opacity:1}50%{opacity:.75}53%{opacity:1}}
+.keydoor{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 40%,#2a0d14 0%,#120407 70%),repeating-linear-gradient(90deg,#1a0609 0 6px,#22080d 6px 13px);background-blend-mode:multiply}
+.keyimg{position:relative;z-index:1;max-width:100%;max-height:100%;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160'%3E%3Ccircle cx='50' cy='48' r='34'/%3E%3Cpath d='M30 70 L18 150 L82 150 L70 70Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160'%3E%3Ccircle cx='50' cy='48' r='34'/%3E%3Cpath d='M30 70 L18 150 L82 150 L70 70Z'/%3E%3C/svg%3E");
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:var(--kw,150px) var(--kh,240px);mask-size:var(--kw,150px) var(--kh,240px);-webkit-mask-position:var(--kx,50%) var(--ky,50%);mask-position:var(--kx,50%) var(--ky,50%);transition:-webkit-mask-size 1.4s cubic-bezier(.6,0,.2,1),mask-size 1.4s cubic-bezier(.6,0,.2,1)}
+.keyimg.open{--kw:2600px;--kh:4160px}
+.keyrim{position:absolute;z-index:2;left:50%;top:50%;width:150px;height:230px;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;box-shadow:0 0 0 2000px transparent;opacity:.6;transition:opacity .6s}
+.keyhint{position:absolute;left:0;right:0;bottom:calc(150px + var(--sb));z-index:3;text-align:center;font-size:12.5px;color:#E3B18Fcc;pointer-events:none;animation:fade 1s .6s both}
+.tilt{position:absolute;inset:0;overflow:hidden;perspective:900px}
+.tilt .tbg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.2);transition:transform .15s linear}
+.tilt .tmain{position:absolute;left:50%;top:50%;max-width:86%;max-height:78%;transform:translate(-50%,-50%);border-radius:6px;box-shadow:0 40px 80px #000c;transition:transform .15s linear}
+.tilt .tsheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%);background-size:250% 250%;mix-blend-mode:screen;transition:background-position .15s linear}
+/* ===== atmosphere ===== */
+#vatm{position:absolute;inset:0;z-index:2;pointer-events:none}
+#viewer[data-atm=candle] .stage img,#viewer[data-atm=candle] .stage video,#viewer[data-atm=candle] .stage canvas{filter:sepia(.28) saturate(1.15) contrast(1.05) brightness(.96) hue-rotate(-6deg)}
+#viewer[data-atm=candle] #vatm{background:radial-gradient(ellipse at 50% 55%,rgba(255,170,80,.08) 0%,rgba(40,10,0,.25) 55%,rgba(10,2,0,.85) 100%);animation:candle 4.2s infinite}
+@keyframes candle{0%,100%{opacity:1}12%{opacity:.86}15%{opacity:.97}41%{opacity:.9}43%{opacity:1}70%{opacity:.92}72%{opacity:.99}}
+#viewer[data-atm=film] .stage img,#viewer[data-atm=film] .stage video,#viewer[data-atm=film] .stage canvas{filter:contrast(1.12) saturate(.78) sepia(.18)}
+#viewer[data-atm=film] #vatm{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.75) 100%);mix-blend-mode:overlay;animation:grain .45s steps(5) infinite}
+#viewer[data-atm=film] #vatm::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 60%,rgba(255,120,60,.22) 80%,transparent 95%);animation:leak 7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes grain{0%{background-position:0 0,0 0}20%{background-position:-40px 20px,0 0}40%{background-position:30px -50px,0 0}60%{background-position:-20px 60px,0 0}80%{background-position:50px 10px,0 0}}
+@keyframes leak{0%,100%{opacity:0;transform:translateX(-20%)}50%{opacity:1;transform:translateX(10%)}}
+#viewer[data-atm=neon] .stage img,#viewer[data-atm=neon] .stage video,#viewer[data-atm=neon] .stage canvas{filter:saturate(1.35) contrast(1.12) hue-rotate(-14deg) brightness(.92)}
+#viewer[data-atm=neon] #vatm{box-shadow:inset 0 0 120px 20px rgba(255,20,80,.55),inset 0 0 40px rgba(255,60,180,.5);background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(255,0,60,.12),rgba(120,0,255,.1));animation:neon 2.6s ease-in-out infinite}
+@keyframes neon{0%,100%{opacity:1}50%{opacity:.78}52%{opacity:.95}54%{opacity:.7}56%{opacity:1}}
+#viewer .navbtns{display:none;gap:8px}
+#viewer.revealing .navbtns{display:flex}
+/* ===== polaroid wall ===== */
+.wall{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at 50% 10%,#3a0f1a 0%,#14060a 70%),repeating-linear-gradient(90deg,#1c070c 0 5px,#240a10 5px 11px);background-attachment:fixed;-webkit-overflow-scrolling:touch}
+.wall .board{position:relative;width:100%}
+.pol{position:absolute;width:150px;padding:9px 9px 34px;background:#f4eee4;box-shadow:0 14px 30px #000a,0 2px 4px #0006;border-radius:2px;touch-action:none;transition:box-shadow .2s;animation:polIn .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes polIn{from{opacity:0;transform:translateY(-40px) rotate(var(--r)) scale(.8)}}
+.pol .pimg{position:relative;width:100%;aspect-ratio:1;background:#ddd;overflow:hidden}
+.pol .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pol .cap{position:absolute;left:10px;right:10px;bottom:7px;font-family:TTSerif,serif;font-style:italic;font-size:15px;color:#3a2a22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pol .pin{position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe3a6,#b8873a 60%,#6d4a17);box-shadow:0 3px 5px #0008}
+.pol.drag{box-shadow:0 30px 50px #000c;z-index:999!important}
+.pickup{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;animation:fade .25s}
+.pickup .pol{position:relative;width:min(82vw,360px);padding:14px 14px 56px;animation:pick .55s cubic-bezier(.2,1.4,.4,1)}
+.pickup .pol .cap{font-size:22px;bottom:14px;left:16px}
+@keyframes pick{from{transform:scale(.5) rotate(-8deg);opacity:0}}
+.wtop{position:sticky;top:0;z-index:5;padding:calc(12px + var(--st)) 16px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(#14060aee,#14060a00)}
+/* ===== global motion polish ===== */
+button:active,a:active,.sbtn:active{transform:scale(.965);transition:transform .08s}
+.livegrid>div,.mas .col>.it,.grid3>.mt,.plrow,.prow,.hcard{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.ph img{animation:imgin2 .7s ease-out}
+@keyframes imgin2{from{opacity:0;filter:blur(14px);transform:scale(1.04)}}
+.tag.shine{background:linear-gradient(100deg,currentColor 0%,currentColor 40%,#fff6d8 50%,currentColor 60%,currentColor 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3.6s ease-in-out infinite}
+.tag.shine svg{color:var(--god)}
+@keyframes shine{0%,55%{background-position:100% 0}100%{background-position:-60% 0}}
+.bigname .ch{display:inline-block;animation:chUp .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i) * 45ms + .15s)}
+@keyframes chUp{from{opacity:0;transform:translateY(40%) rotate(4deg);filter:blur(6px)}}
+.hero2 .cap .kick,.hero2 .cap>.row{animation:fade .9s both .5s}
+.sheet{animation:sheetUp .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.toast{animation:toastIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px) scale(.95)}}
+#viewer{animation:vin .35s cubic-bezier(.2,.9,.2,1)}
+@keyframes vin{from{opacity:0;transform:scale(1.04)}}
+.dots span.on{animation:dotPop .35s cubic-bezier(.2,1.8,.4,1);box-shadow:0 0 12px var(--accent)}
+@keyframes dotPop{50%{transform:scaleY(2.2)}}
+body[data-theme=velvet] .dots span{width:10px;height:10px;border-radius:50%;background:transparent;border:1px solid var(--dim)}
+body[data-theme=velvet] .dots span.on{background:var(--accent);border-color:var(--accent)}
+body[data-theme=velvet] .pad3{border:0;gap:14px 26px;grid-template-columns:repeat(3,72px);justify-content:center}
+body[data-theme=velvet] .pad3 button{width:72px;height:72px;border:1px solid var(--rule)!important;border-radius:50%;font-family:var(--disp);font-style:italic;font-size:30px;color:var(--champ)}
+body[data-theme=velvet] .pad3 button:disabled{border:0!important}
+body[data-theme=velvet] .pad3 button:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+nav.bar button{transition:color .3s}
+nav.bar button.on svg{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 70%,transparent))}
+.glow::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#E3B18F55 0 1.2px,transparent 2px),radial-gradient(circle,#F09AA640 0 1px,transparent 2px),radial-gradient(circle,#F1DCC740 0 1.5px,transparent 2.5px);background-size:130px 170px,90px 120px,210px 190px;background-position:0 0,40px 60px,90px 20px;animation:dust 26s linear infinite;opacity:.7}
+@keyframes dust{to{background-position:60px -340px,-40px -240px,150px -380px}}
+body[data-theme=noir] .glow::after{display:none}
+.flow .fl.center .ph::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1px var(--accent),0 0 30px color-mix(in srgb,var(--accent) 35%,transparent);animation:breathe 3s ease-in-out infinite;z-index:7}
+@keyframes breathe{50%{box-shadow:0 0 0 1px var(--accent),0 0 55px color-mix(in srgb,var(--accent) 55%,transparent)}}
+/* unlock curtain */
+.ucur{position:fixed;inset:0;z-index:200;pointer-events:none}
+.ucur i{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,#3c0a16 0 9px,#6b1629 9px 19px,#4a0d1b 19px 26px,#2a0710 26px 30px);box-shadow:inset 0 -80px 120px #000a,inset 0 60px 80px #0008;animation:ucL 1.5s cubic-bezier(.65,0,.25,1) .25s forwards}
+.ucur i:nth-child(2){right:0;animation-name:ucR}
+.ucur i:first-child{left:0}
+body:not([data-theme=velvet]) .ucur i{background:repeating-linear-gradient(90deg,var(--card) 0 10px,var(--ink) 10px 22px);border-right:1px solid var(--accent)}
+.ucur b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:var(--disp);font-style:var(--dstyle);font-weight:var(--dweight);font-size:46px;color:#F1DCC7;text-shadow:0 4px 20px #000;animation:ucB 1.1s ease forwards;white-space:nowrap}
+@keyframes ucL{to{transform:translateX(-102%) skewX(-4deg)}}
+@keyframes ucR{to{transform:translateX(102%) skewX(4deg)}}
+@keyframes ucB{0%{opacity:0;transform:translate(-50%,-40%) scale(.9)}35%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.05)}}
 
 </style>
 </head>
@@ -491,7 +582,7 @@ const GL = {
   B: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/>'
 };
 const gl = (t, s = 12) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor">${GL[t]}</svg>`;
-const ttag = (t, s = 15) => `<span class="tag" style="color:${TC[t]};font-size:${s}px">${gl(t, Math.round(s * .8))}${t}</span>`;
+const ttag = (t, s = 15) => `<span class="tag${t === 'GOD' ? ' shine' : ''}" style="color:${TC[t]};font-size:${s}px">${gl(t, Math.round(s * .8))}${t}</span>`;
 
 /* ========== IndexedDB ========== */
 let _db;
@@ -830,7 +921,7 @@ function openVault(v) {
   S.idx.settings = Object.assign({ lockAfter: -1, lastBackup: 0, decoyId: null }, S.idx.settings);
   S.view = 'home'; S.filter = 'all'; S.q = ''; S.searching = false; S.show18 = false;
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
-  render(); startSlides();
+  render(); startSlides(); if (typeof unlockFx === 'function') unlockFx();
 }
 function lockNow() {
   S.dek = null; S.idx = null; S.vid = null;
@@ -1635,9 +1726,9 @@ function homeHTML() {
   <div class="pad" style="margin-top:24px"><button class="btn wide" data-a="newPerson">${ic('plus', 18)}เพิ่มคน</button></div>
   </div>`;
 }
-function cardHTML(p) {
+function cardHTML(p, i) {
   const c = counts(p); const small = LS.get('cols', 2) === 3;
-  return `<div data-hold="${p.id}" style="min-width:0">${flipCardHTML(p, `<a data-a="open" data-id="${p.id}" style="display:flex;flex-direction:column;gap:8px;min-width:0">
+  return `<div data-hold="${p.id}" style="min-width:0;--d:${Math.min(i || 0, 12)}">${flipCardHTML(p, `<a data-a="open" data-id="${p.id}" style="display:flex;flex-direction:column;gap:8px;min-width:0">
   ${coverHTML(p, { style: `aspect-ratio:4/5;border-color:${p.tier === 'GOD' || p.tier === 'SSS' ? TC[p.tier] + '99' : 'var(--rule)'}`, cls: holoCls(p), inner: (p.tier === 'GOD' ? curtainHTML() : '') + `<span class="no">${no3(p.no)}</span>` })}
   <div class="row" style="justify-content:space-between;gap:6px"><span style="font-size:${small ? 13 : 15}px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>${small ? '' : ttag(p.tier, 15)}</div>
   ${small ? '' : `<span class="mono muted" style="margin-top:-6px;font-size:10.5px">${p.age ? p.age + ' ปี · ' : ''}${c.image} รูป · ${c.video} คลิป</span>`}</a>`)}</div>`;
@@ -1701,19 +1792,19 @@ function personHTML() {
       <button class="sq" style="background:color-mix(in srgb,var(--ink) 80%,transparent);width:44px;height:44px" aria-label="กลับ" data-a="nav" data-v="home">${ic('back', 20, 2)}</button>
       <div class="row" style="gap:8px"><button class="sq" style="background:color-mix(in srgb,var(--ink) 80%,transparent);width:44px;height:44px" aria-label="สตอรี่" data-a="storyOne">${ic('play', 18)}</button><button class="sq" style="background:color-mix(in srgb,var(--ink) 80%,transparent);width:44px;height:44px" aria-label="แก้ไข" data-a="editPerson">${ic('edit', 18)}</button></div>
     </div>
-    <div class="cap">${kick(`${no3(p.no)} — Cover Story`)}<h1 class="bigname">${esc(p.name)}</h1>
+    <div class="cap">${kick(`${no3(p.no)} — Cover Story`)}<h1 class="bigname">${letters(p.name)}</h1>
       <div class="row" style="gap:12px">${ttag(p.tier, 20)}<span class="line"></span><span class="muted" style="font-size:12.5px">อันดับ ${rankOf(p)} แห่ง ${p.tier}</span></div></div>
   </div>
   <div class="pad" style="padding-top:20px;display:flex;flex-direction:column;gap:24px">
     <div class="row" style="gap:8px"><button class="sbtn pri" data-a="playAll">${ic('play', 18)}เล่นทั้งหมด</button>
-      <button class="sbtn" data-a="fav" style="${p.fav ? 'border-color:var(--ss);color:var(--ss)' : ''}">${ic('heart', 18, 1.6, p.fav ? 'currentColor' : '')}${p.fav ? 'โปรดแล้ว' : 'โปรด'}</button>
-      <button class="sbtn" data-a="note">${ic('note', 18)}โน้ต</button><button class="sbtn" style="flex:0 0 50px" aria-label="${p.hidden ? 'เลิกซ่อน' : 'ซ่อน'}" data-a="hidePerson">${ic(p.hidden ? 'eye' : 'hide', 18)}</button></div>
+      <button class="sbtn" data-a="fav" aria-label="${p.fav ? 'เอาออกจากโปรด' : 'โปรด'}" style="flex:0 0 50px;${p.fav ? 'border-color:var(--ss);color:var(--ss)' : ''}">${ic('heart', 18, 1.6, p.fav ? 'currentColor' : '')}</button>
+      <button class="sbtn" data-a="note" aria-label="โน้ต" style="flex:0 0 50px">${ic('note', 18)}</button><button class="sbtn" style="flex:0 0 50px" aria-label="กำแพงโพลารอยด์" data-a="wall">${ic('image', 18)}</button><button class="sbtn" style="flex:0 0 50px" aria-label="${p.hidden ? 'เลิกซ่อน' : 'ซ่อน'}" data-a="hidePerson">${ic(p.hidden ? 'eye' : 'hide', 18)}</button></div>
     ${p.note ? `<p class="quote">${esc(p.note)}</p>` : ''}
     ${(p.tags || []).length ? `<div class="mono muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;margin-top:-10px">${p.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
     <div class="stats3"><div><b>${n('work')}</b>${nm('ผลงาน')}</div><div><b>${c.image}</b>${nm('รูป')}</div><div><b style="color:var(--acc,var(--accent))">${avg ? avg.toFixed(1) : '–'}</b>${nm('ดาวเฉลี่ย')}</div></div>
     ${hl.length ? `<div style="display:flex;flex-direction:column;gap:12px"><div class="secttl"><span class="t">ไฮไลต์</span>${nm('5 ดาว')}</div>
       <div class="hrow">${hl.map(m => `<button class="hcard" data-a="viewHL" data-mid="${m.id}"><div class="ph"><img alt="" data-pid="${p.id}" data-mid="${m.id}">${m.type === 'video' ? `<span class="dur" style="position:absolute;right:0;bottom:0;padding:2px 6px;background:var(--ink);font-family:var(--mono);font-size:10px;z-index:2">${fmtDur(m.dur)}</span>` : ''}</div><span class="mono" style="font-size:10.5px;color:var(--acc,var(--accent))">★ 5/5</span></button>`).join('')}</div></div>` : ''}
-    ${scenes.length ? `<div style="display:flex;flex-direction:column;gap:12px"><div class="secttl"><span class="t">ฉากโปรด</span><button class="mono muted" style="font-size:11px" data-a="playScenes">เล่นต่อกันทั้งหมด ▸</button></div>
+    ${scenes.length ? `<div style="display:flex;flex-direction:column;gap:12px"><div class="secttl"><span class="t">ฉากโปรด</span><span class="row" style="gap:14px"><button class="mono" style="font-size:11px;color:var(--acc,var(--accent))" data-a="playScenesSlow">สโลว์โมชั่น ▸</button><button class="mono muted" style="font-size:11px" data-a="playScenes">เล่นต่อกัน ▸</button></span></div>
       <div class="hrow">${scenes.map(s => `<button class="hcard" data-a="playScene" data-sid="${s.id}"><div class="ph" style="height:96px">${mediaById(p, s.mid).thumb ? `<img alt="" data-pid="${p.id}" data-mid="${s.mid}">` : ''}<span style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff">${ic('play', 22)}</span></div><span class="mono" style="font-size:10.5px">${fmtDur(s.a)}–${fmtDur(s.b)}</span></button>`).join('')}</div></div>` : ''}
     ${p.real || p.age ? `<div style="display:flex;flex-direction:column"><span class="lbl">ข้อมูล</span><div class="dl" style="margin-top:6px">
       ${p.real ? `<div style="justify-content:space-between"><span class="muted" style="font-size:13px">ชื่อจริง</span><span style="font-size:14px;text-align:right">${esc(p.real)}</span></div>` : ''}
@@ -1727,7 +1818,7 @@ function personHTML() {
         ${TABS.map(([k, l]) => `<button data-a="tab" data-t="${k}" style="height:42px;border-bottom:2px solid ${S.tab === k ? 'var(--acc,var(--paper))' : 'transparent'};color:${S.tab === k ? 'var(--paper)' : 'var(--muted)'};font-size:13px;display:flex;align-items:center;gap:5px">${k === 'adult' ? ic('lock', 14) : ''}${l} <span class="mono" style="font-size:11px;color:var(--muted)">${n(k)}</span></button>`).join('')}
         <span style="flex:1"></span>${S.tab === 'adult' && n('adult') ? `<button data-a="toggle18" class="mono" style="font-size:11px;color:var(--muted)">${S.show18 ? 'ปิดภาพ' : 'แสดงภาพ'}</button>` : ''}</div>
       ${blur && media.length ? `<span class="muted" style="font-size:12px;margin-top:-6px">กดค้างที่ภาพเพื่อค่อย ๆ เปิด</span>` : ''}
-      <div class="grid3">${media.map((m, i) => `<button class="mt" data-a="view" data-i="${i}" style="text-align:left"><div class="ph ${blur ? 'blur18 hold18' : ''}">${m.thumb ? `<img alt="" data-pid="${p.id}" data-mid="${m.id}">` : `<div class="empty">${ic(m.type === 'video' ? 'clip' : 'image', 24, 1.2)}</div>`}${m.type === 'video' ? `<span class="dur">${fmtDur(m.dur) || 'คลิป'}</span>` : ''}</div>
+      <div class="grid3">${media.map((m, i) => `<button class="mt" data-a="view" data-i="${i}" style="text-align:left;--d:${Math.min(i, 15)}"><div class="ph ${blur ? 'blur18 hold18' : ''}">${m.thumb ? `<img alt="" data-pid="${p.id}" data-mid="${m.id}">` : `<div class="empty">${ic(m.type === 'video' ? 'clip' : 'image', 24, 1.2)}</div>`}${m.type === 'video' ? `<span class="dur">${fmtDur(m.dur) || 'คลิป'}</span>` : ''}</div>
           <span class="mono" style="font-size:10.5px;color:${m.rating ? 'var(--acc,var(--god))' : 'var(--dim)'}">${m.rating ? '★ ' + m.rating + '<span class="dimc">/5</span>' : '☆ –'}</span></button>`).join('')}
         <button class="add" data-a="addMedia">${ic('plus', 20)}เพิ่ม</button></div>
     </div></div></div>`;
@@ -1750,7 +1841,7 @@ function feedHTML() {
   shown.forEach((it, i) => { const ar = it.m.ar || .8; const c = h[0] <= h[1] ? 0 : 1; cols[c].push([it, i]); h[c] += 1 / Math.max(.45, Math.min(2, ar)); });
   const blur = S.feedF === 'adult' && !S.show18;
   const F = [['new', 'ล่าสุด'], ['star', '★ 5 ดาว'], ['clip', 'คลิป'], ['top', 'GOD + SSS'], ['unseen', 'ยังไม่ดู'], ['adult', '18+']];
-  const tile = ([{ p, m }, i]) => `<button class="it" data-a="feedView" data-i="${i}"><div class="ph ${blur ? 'blur18 hold18' : ''}" style="aspect-ratio:${Math.max(.45, Math.min(2, m.ar || .8))}">${m.thumb ? `<img alt="" data-pid="${p.id}" data-mid="${m.id}">` : `<div class="empty">${ic(m.type === 'video' ? 'clip' : 'image', 24, 1.2)}</div>`}${m.type === 'video' ? `<span class="dur" style="position:absolute;right:0;bottom:0;padding:2px 6px;background:var(--ink);font-family:var(--mono);font-size:10px;z-index:2">${fmtDur(m.dur)}</span>` : ''}</div><span class="who">${gl(p.tier, 10)}${esc(p.name)}</span></button>`;
+  const tile = ([{ p, m }, i]) => `<button class="it" data-a="feedView" data-i="${i}" style="--d:${Math.min(i, 14)}"><div class="ph ${blur ? 'blur18 hold18' : ''}" style="aspect-ratio:${Math.max(.45, Math.min(2, m.ar || .8))}">${m.thumb ? `<img alt="" data-pid="${p.id}" data-mid="${m.id}">` : `<div class="empty">${ic(m.type === 'video' ? 'clip' : 'image', 24, 1.2)}</div>`}${m.type === 'video' ? `<span class="dur" style="position:absolute;right:0;bottom:0;padding:2px 6px;background:var(--ink);font-family:var(--mono);font-size:10px;z-index:2">${fmtDur(m.dur)}</span>` : ''}</div><span class="who">${gl(p.tier, 10)}${esc(p.name)}</span></button>`;
   return `<div class="screen"><div class="glow"></div>
     <div class="pad row" style="position:relative;padding-top:24px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px">${kick('Everyone')}<h1 class="h1big" style="font-size:48px">${theme() === 'velvet' ? 'The Feed' : 'FEED'}</h1></div>${nm(items.length.toLocaleString() + ' ไฟล์')}</div>
     <div class="fchips">${F.map(([k, l]) => `<button class="${S.feedF === k ? 'on' : ''}" data-a="feedF" data-f="${k}">${l}</button>`).join('')}</div>
@@ -1998,7 +2089,7 @@ async function showItem(startT) {
     v.onended = () => { if (V.slide || V.opts.auto) go(1, V.slide); };
     V.ambT = setInterval(() => { if (!v.paused && v.videoWidth) sampleAmb(v); }, 700);
     v.addEventListener('loadeddata', () => sampleAmb(v), { once: true });
-    v.playbackRate = V.rate || 1;
+    v.playbackRate = V.opts.rate || V.rate || 1;
   } else if (kbMode) {
     const img = document.createElement('img'); img.className = 'kbimg move'; img.alt = ''; img.src = url;
     img.style.setProperty('--kbd', (V.speed + 1.6) + 's'); img.style.setProperty('--kx', (Math.random() * 6 - 3).toFixed(1) + '%'); img.style.setProperty('--ky', (Math.random() * 6 - 3).toFixed(1) + '%');
@@ -2023,12 +2114,12 @@ function go(d, loop) {
 async function vClick(e) {
   poke();
   const b = e.target.closest('[data-v]');
-  if (!b) { if (e.target.tagName !== 'VIDEO' && !V.tapMoved) $('#viewer').classList.toggle('ui-off'); return; }
+  if (!b) { if (e.target.tagName !== 'VIDEO' && !V.tapMoved && !$('#viewer').classList.contains('revealing')) $('#viewer').classList.toggle('ui-off'); return; }
   const m = V.list[V.i]; const p = own(); const k = b.dataset.v; const v = $('#vstage video');
   if (k === 'close') return closeViewer();
   if (k === 'slide') { V.slide = !V.slide; paintBars(); clearTimeout(V.timer); if (V.slide && m.type === 'image') showItem(); return; }
   if (k === 'speed') { const o = [4, 7, 10, 15]; V.speed = o[(o.indexOf(V.speed) + 1) % o.length]; LS.set('kbSpeed', V.speed); paintBars(); return; }
-  if (k === 'rate2') { if (!v) return; const o = [1, 1.25, 1.5, 2, .5, .75]; V.rate = o[(o.indexOf(V.rate || 1) + 1) % o.length]; v.playbackRate = V.rate; b.textContent = V.rate + '×'; return; }
+  if (k === 'rate2') { if (!v) return; const o = [1, 1.25, 1.5, 2, .25, .5, .75]; V.rate = o[(o.indexOf(V.rate || 1) + 1) % o.length]; v.playbackRate = V.rate; b.textContent = (V.rate < .5 ? 'สโลว์ ' : '') + V.rate + '×'; return; }
   if (k === 'A') { if (!v) return; V.ab = { a: v.currentTime, b: null }; paintBars(); return toast('ตั้งจุดเริ่ม A แล้ว · เลื่อนไปจุดจบแล้วกด B'); }
   if (k === 'B') { if (!v || V.ab.a == null) return toast('กด A ก่อน'); if (v.currentTime <= V.ab.a + .5) return toast('จุด B ต้องอยู่หลัง A'); V.ab.b = v.currentTime; v.currentTime = V.ab.a; paintBars(); return toast('กำลังวนฉากนี้'); }
   if (k === 'saveScene') { p.scenes = p.scenes || []; p.scenes.push({ id: rid(), mid: m.id, a: V.ab.a, b: V.ab.b }); await saveIdx(); V.ab = { a: null, b: null }; paintBars(); return toast('เก็บเป็นฉากโปรดแล้ว'); }
@@ -2059,19 +2150,19 @@ function bindGestures(st) {
   let t0 = null, pinch = null, lastTap = 0, start = null;
   const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   st.addEventListener('touchstart', e => {
-    V.tapMoved = false; poke();
+    if ($('#viewer') && $('#viewer').classList.contains('revealing')) return; V.tapMoved = false; poke();
     if (e.touches.length === 2) { pinch = { d: dist(e.touches[0], e.touches[1]), s: V.z.s }; return; }
     const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, zx: V.z.x, zy: V.z.y }; start = t0;
   }, { passive: true });
   st.addEventListener('touchmove', e => {
-    const img = $('#vimg');
+    if ($('#viewer') && $('#viewer').classList.contains('revealing')) return; const img = $('#vimg');
     if (pinch && e.touches.length === 2 && img) { V.z.s = Math.min(6, Math.max(1, pinch.s * dist(e.touches[0], e.touches[1]) / pinch.d)); if (V.z.s === 1) { V.z.x = 0; V.z.y = 0; } applyZoom(); V.tapMoved = true; return; }
     if (!t0) return; const t = e.touches[0]; const dx = t.clientX - t0.x, dy = t.clientY - t0.y;
     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) V.tapMoved = true;
     if (V.z.s > 1 && img) { V.z.x = t0.zx + dx; V.z.y = t0.zy + dy; applyZoom(); }
   }, { passive: true });
   st.addEventListener('touchend', e => {
-    if (pinch) { if (e.touches.length < 2) pinch = null; t0 = null; return; }
+    if ($('#viewer') && $('#viewer').classList.contains('revealing')) return; if (pinch) { if (e.touches.length < 2) pinch = null; t0 = null; return; }
     if (!start) return; const t = e.changedTouches[0]; const dx = t.clientX - start.x, dy = t.clientY - start.y;
     const isVid = !!st.querySelector('video');
     if (V.z.s === 1 && Math.abs(dx) > 60 && Math.abs(dy) < 90) { go(dx < 0 ? 1 : -1); start = null; t0 = null; return; }
@@ -2223,6 +2314,182 @@ navHTML = function () {
   return `<nav class="bar" style="grid-template-columns:repeat(6,1fr)">${it.map(([k, i, l]) => `<button class="${S.view === k || (k === 'tiers' && S.view === 'hall') ? 'on' : ''}" data-a="nav" data-v="${k}"><i></i>${ic(i, 20)}${l}</button>`).join('')}</nav>`;
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTok(); });
+
+/* ========== sensual reveal modes, atmosphere, slow-mo, polaroid wall, motion polish ========== */
+V.fx = LS.get('vfx', 'none'); V.atm = LS.get('vatm', 'none');
+S.tiltG = null;
+window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; S.tiltG = { x: Math.max(-1, Math.min(1, e.gamma / 28)), y: Math.max(-1, Math.min(1, (e.beta - 50) / 28)) }; if (V.onTilt) V.onTilt(S.tiltG); });
+const graphemes = s => { try { return [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(s)].map(x => x.segment); } catch { return [s]; } };
+const letters = s => graphemes(s).map((c, i) => `<span class="ch" style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+
+const FXN = { none: 'ปกติ', steam: 'กระจกไอน้ำ', torch: 'ไฟฉาย', key: 'รูกุญแจ', tilt: 'ภาพลอย 3D' };
+const ATN = { none: 'ไม่มี', candle: 'แสงเทียน', film: 'ฟิล์มเก่า', neon: 'นีออนแดง' };
+
+/* ---- viewer chrome additions ---- */
+const _openViewer = openViewer;
+openViewer = function (...a) {
+  _openViewer(...a);
+  const el = $('#viewer'); if (!el) return;
+  el.dataset.atm = V.atm;
+  $('#vstage').insertAdjacentHTML('afterend', '<div id="vatm"></div>');
+  el.querySelector('.vtop [data-v="slide"]').insertAdjacentHTML('beforebegin', `<button class="vbtn" aria-label="โหมดเผยภาพและบรรยากาศ" data-v="fxmenu" style="color:var(--accent)">${ic('spark', 20)}</button>`);
+  el.querySelector('.vbot').insertAdjacentHTML('afterbegin', `<div class="vrow navbtns" style="justify-content:space-between"><button class="pill" data-v="prev">${ic('back', 15)}ก่อนหน้า</button><span class="pill" id="fxname" style="border-color:var(--accent);color:var(--accent)"></span><button class="pill" data-v="next">ถัดไป ${ic('chev', 15)}</button></div>`);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    if (b.dataset.v === 'fxmenu') { e.stopPropagation(); fxMenu(); }
+    if (b.dataset.v === 'prev') { e.stopPropagation(); go(-1, true); }
+    if (b.dataset.v === 'next') { e.stopPropagation(); go(1, true); }
+  }, true);
+};
+function fxMenu() {
+  const row = (k, n, cur, kind) => `<button class="btn" data-${kind}="${k}" style="${cur === k ? 'background:var(--paper);color:var(--ink);border-color:var(--paper)' : ''}">${n}</button>`;
+  sheet(`<h3>โหมดเผยภาพ</h3><p class="muted" style="font-size:12.5px;margin:-8px 0 12px">ใช้กับรูป · ปัดเปลี่ยนรูปด้วยปุ่มก่อนหน้า/ถัดไป</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${Object.entries(FXN).map(([k, n]) => row(k, n, V.fx, 'fx')).join('')}</div>
+    <h3 style="margin-top:22px">บรรยากาศ</h3><p class="muted" style="font-size:12.5px;margin:-8px 0 12px">ใช้ได้ทั้งรูปและคลิป</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${Object.entries(ATN).map(([k, n]) => row(k, n, V.atm, 'atm')).join('')}</div>`, sh => {
+    sh.querySelector('.sheet').onclick = async e => {
+      const f = e.target.closest('[data-fx]'), a = e.target.closest('[data-atm]');
+      if (f) { V.fx = f.dataset.fx; LS.set('vfx', V.fx); if (['key', 'tilt'].includes(V.fx)) await enableGyro(true); closeSheet(); showItem(); }
+      if (a) { V.atm = a.dataset.atm; LS.set('vatm', V.atm); $('#viewer').dataset.atm = V.atm; closeSheet(); }
+    };
+  });
+}
+
+/* ---- apply reveal mode after each item loads ---- */
+const _showItem = showItem;
+showItem = async function (t) { cleanupFx(); await _showItem(t); applyFx(); };
+function cleanupFx() { if (V.fxClean) { V.fxClean(); V.fxClean = null; } V.onTilt = null; const el = $('#viewer'); if (el) el.classList.remove('revealing'); }
+async function applyFx() {
+  cleanupFx();
+  const el = $('#viewer'), st = $('#vstage'), m = V.list[V.i]; if (!el || !st || !m) return;
+  const on = V.fx !== 'none' && m.type === 'image' && !V.slide && V.url;
+  el.classList.toggle('revealing', !!on); const nm = $('#fxname'); if (nm) nm.textContent = FXN[V.fx];
+  if (!on) return;
+  el.classList.remove('ui-off'); clearTimeout(V.hideT);
+  const url = V.url;
+  if (V.fx === 'steam') return steamFx(st, url);
+  if (V.fx === 'torch') return torchFx(st);
+  if (V.fx === 'key') return keyFx(st, url);
+  if (V.fx === 'tilt') return tiltFx(st, url);
+}
+async function steamFx(st, url) {
+  const img = new Image(); img.src = url; try { await img.decode(); } catch { return; }
+  if (!$('#vstage')) return;
+  const W = st.clientWidth, H = st.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const sc = Math.min(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * sc, ih = img.naturalHeight * sc, ix = (W - iw) / 2, iy = (H - ih) / 2;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; return c; };
+  const fog = mk(), g = fog.getContext('2d'); g.scale(dpr, dpr);
+  g.save(); g.beginPath(); g.rect(ix, iy, iw, ih); g.clip();
+  g.filter = 'blur(18px) brightness(1.18) saturate(.6)'; g.drawImage(img, ix - 20, iy - 20, iw + 40, ih + 40); g.filter = 'none';
+  const haze = g.createLinearGradient(0, iy, 0, iy + ih); haze.addColorStop(0, 'rgba(235,238,242,.48)'); haze.addColorStop(1, 'rgba(215,220,228,.32)'); g.fillStyle = haze; g.fillRect(ix, iy, iw, ih);
+  for (let i = 0; i < 340; i++) { const x = ix + Math.random() * iw, y = iy + Math.random() * ih, r = Math.random() * 3.2 + .6; const d = g.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r); d.addColorStop(0, 'rgba(255,255,255,.75)'); d.addColorStop(.6, 'rgba(255,255,255,.18)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.restore();
+  const c = mk(); c.className = 'fxc'; const x = c.getContext('2d'); x.drawImage(fog, 0, 0); st.appendChild(c);
+  let down = false, last = null, drips = [];
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+  const wipe = (a, b) => {
+    x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 110 * dpr; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke();
+    x.strokeStyle = 'rgba(0,0,0,.95)'; x.lineWidth = 64 * dpr; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke();
+    if (Math.random() < .08) drips.push({ x: b[0] + (Math.random() - .5) * 50 * dpr, y: b[1] + 24 * dpr, len: (60 + Math.random() * 140) * dpr, w: (3 + Math.random() * 4) * dpr, v: (1.2 + Math.random() * 1.8) * dpr });
+  };
+  c.onpointerdown = e => { down = true; last = pt(e); wipe(last, last); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!down) return; const p = pt(e); wipe(last, p); last = p; };
+  c.onpointerup = c.onpointercancel = () => { down = false; };
+  const regrow = setInterval(() => {
+    drips = drips.filter(d => { x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.9)'; x.beginPath(); x.arc(d.x, d.y, d.w, 0, 7); x.fill(); d.y += d.v; d.len -= d.v; return d.len > 0; });
+    if (!down) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = .012; x.drawImage(fog, 0, 0); x.globalAlpha = 1; }
+  }, 50);
+  if (!LS.get('hintSteam')) { toast('ใช้นิ้วเช็ดไอน้ำบนกระจก'); LS.set('hintSteam', 1); }
+  V.fxClean = () => { clearInterval(regrow); c.remove(); };
+}
+function torchFx(st) {
+  const t = document.createElement('div'); t.className = 'torch idle'; st.appendChild(t);
+  const mv = e => { const r = st.getBoundingClientRect(); t.classList.remove('idle'); t.style.setProperty('--tx', (e.clientX - r.left) + 'px'); t.style.setProperty('--ty', (e.clientY - r.top - 40) + 'px'); t.style.setProperty('--tr', '82px'); };
+  const up = () => { t.style.setProperty('--tr', '62px'); };
+  st.addEventListener('pointerdown', mv); st.addEventListener('pointermove', mv); st.addEventListener('pointerup', up);
+  if (!LS.get('hintTorch')) { toast('ลากนิ้วเพื่อส่องไฟ'); LS.set('hintTorch', 1); }
+  V.fxClean = () => { st.removeEventListener('pointerdown', mv); st.removeEventListener('pointermove', mv); st.removeEventListener('pointerup', up); t.remove(); };
+}
+function keyFx(st, url) {
+  st.innerHTML = `<div class="keydoor"></div><img class="keyimg" src="${url}" alt="" draggable="false"><div class="keyhint">เอียงมือถือหรือลากนิ้วเพื่อแอบมอง · กดค้างเพื่อเปิดประตู</div>`;
+  const im = st.querySelector('.keyimg'); let hold = 0, sx = 50, sy = 50;
+  const set = (x, y) => { sx = Math.max(0, Math.min(100, x)); sy = Math.max(0, Math.min(100, y)); im.style.setProperty('--kx', sx + '%'); im.style.setProperty('--ky', sy + '%'); };
+  V.onTilt = g => { if (!im.classList.contains('open')) set(50 + g.x * 50, 50 + g.y * 50); };
+  const mv = e => { if (e.buttons || e.pointerType === 'touch') { const r = im.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); } };
+  const dn = e => { mv(e); clearTimeout(hold); hold = setTimeout(() => { im.classList.toggle('open'); const h = st.querySelector('.keyhint'); if (h) h.remove(); }, 650); };
+  const up = () => clearTimeout(hold);
+  st.addEventListener('pointerdown', dn); st.addEventListener('pointermove', mv); st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  V.fxClean = () => { clearTimeout(hold); st.removeEventListener('pointerdown', dn); st.removeEventListener('pointermove', mv); st.removeEventListener('pointerup', up); st.removeEventListener('pointercancel', up); };
+}
+function tiltFx(st, url) {
+  st.innerHTML = `<div class="tilt"><img class="tbg" src="${url}" alt=""><img class="tmain" src="${url}" alt="" draggable="false"><div class="tsheen"></div></div>`;
+  const bg = st.querySelector('.tbg'), mn = st.querySelector('.tmain'), sh = st.querySelector('.tsheen');
+  const apply = g => {
+    bg.style.transform = `translate(${-g.x * 26}px,${-g.y * 26}px) scale(1.04)`;
+    mn.style.transform = `translate(-50%,-50%) translate(${g.x * 12}px,${g.y * 12}px) rotateY(${g.x * 9}deg) rotateX(${-g.y * 9}deg)`;
+    sh.style.backgroundPosition = `${50 + g.x * 50}% ${50 + g.y * 50}%`;
+  };
+  V.onTilt = apply; apply({ x: 0, y: 0 });
+  const mv = e => { const r = st.getBoundingClientRect(); apply({ x: ((e.clientX - r.left) / r.width - .5) * 2, y: ((e.clientY - r.top) / r.height - .5) * 2 }); };
+  st.addEventListener('pointermove', mv);
+  let t = 0; const idle = setInterval(() => { if (S.tiltG) return; t += .03; apply({ x: Math.sin(t) * .35, y: Math.cos(t * .8) * .25 }); }, 40);
+  st.addEventListener('pointerdown', () => clearInterval(idle), { once: true });
+  V.fxClean = () => { clearInterval(idle); st.removeEventListener('pointermove', mv); };
+}
+
+/* ---- polaroid wall ---- */
+function openWall(p) {
+  const items = p.media.filter(m => m.thumb && (m.tab !== 'adult' || S.show18)).slice(0, 30);
+  if (!items.length) return toast('ยังไม่มีรูปสำหรับกำแพง');
+  p.wall = p.wall || {}; const W = Math.min(innerWidth, 520);
+  items.forEach((m, i) => { if (!p.wall[m.id]) { const col = i % 2, row = Math.floor(i / 2); p.wall[m.id] = { x: (col ? .5 : .06) + (Math.random() - .5) * .08, y: 90 + row * 215 + (Math.random() - .5) * 40, r: Math.round((Math.random() - .5) * 18) }; } });
+  const H = Math.max(innerHeight, ...items.map(m => p.wall[m.id].y + 260));
+  const wall = document.createElement('div'); wall.className = 'wall'; wall.id = 'wall';
+  wall.innerHTML = `<div class="wtop"><button class="sq" style="background:#14060acc" aria-label="ปิด" data-w="close">${ic('close', 20)}</button>
+    <div style="display:flex;flex-direction:column"><span style="font-family:TTSerif,serif;font-style:italic;font-size:26px;color:#F1DCC7;line-height:1">${esc(p.name)}</span><span class="mono" style="font-size:10.5px;color:#AE958C">ลากย้ายได้ · แตะเพื่อหยิบขึ้นมาดู</span></div></div>
+    <div class="board" style="height:${H}px">${items.map((m, i) => { const w = p.wall[m.id]; return `<div class="pol" data-mid="${m.id}" style="left:${w.x * W}px;top:${w.y}px;--r:${w.r}deg;transform:rotate(${w.r}deg);z-index:${i + 1};animation-delay:${i * 60}ms"><span class="pin"></span><div class="pimg"><img alt="" data-pid="${p.id}" data-mid="${m.id}"></div><span class="cap">${m.rating ? '★'.repeat(m.rating) : new Date(m.added).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</span></div>`; }).join('')}</div>`;
+  document.body.appendChild(wall); hydrate(wall);
+  let drag = null, zTop = items.length + 1;
+  wall.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.pol'); if (!el || e.target.closest('.pickup')) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    drag = { el, sx: e.clientX, sy: e.clientY, l: parseFloat(el.style.left), t: parseFloat(el.style.top), moved: false }; el.style.zIndex = ++zTop;
+  });
+  wall.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true; drag.el.classList.add('drag'); drag.el.style.left = (drag.l + dx) + 'px'; drag.el.style.top = (drag.t + dy) + 'px';
+    drag.el.style.transform = `rotate(${(parseFloat(drag.el.style.getPropertyValue('--r')) || 0) + dx / 40}deg) scale(1.06)`;
+  });
+  const end = () => {
+    if (!drag) return; const { el, moved } = drag; drag = null; el.classList.remove('drag');
+    const m = mediaById(p, el.dataset.mid); const r = parseFloat(el.style.getPropertyValue('--r')) || 0;
+    el.style.transform = `rotate(${r}deg)`;
+    if (moved) { p.wall[m.id] = { x: parseFloat(el.style.left) / W, y: parseFloat(el.style.top), r }; saveIdx(); }
+    else pickup(p, m, items);
+  };
+  wall.addEventListener('pointerup', end); wall.addEventListener('pointercancel', end);
+  wall.addEventListener('click', e => { if (e.target.closest('[data-w="close"]')) wall.remove(); });
+}
+async function pickup(p, m, items) {
+  const u = await thumbURL(m); const ov = document.createElement('div'); ov.className = 'pickup';
+  ov.innerHTML = `<div class="pol" style="--r:-3deg;transform:rotate(-3deg)"><span class="pin"></span><div class="pimg">${u ? `<img alt="" src="${u}">` : ''}</div><span class="cap">${esc(p.name)} ${m.rating ? '· ' + '★'.repeat(m.rating) : ''}</span></div>
+    <button class="btn pri" style="position:absolute;bottom:calc(30px + var(--sb));left:50%;transform:translateX(-50%)" data-pk="full">ดูเต็มจอ</button>`;
+  ov.onclick = e => { if (e.target.closest('[data-pk="full"]')) { ov.remove(); openViewer(p, items, items.indexOf(m)); return; } ov.remove(); };
+  $('#wall').appendChild(ov);
+}
+
+/* ---- unlock curtain ---- */
+function unlockFx() {
+  const c = document.createElement('div'); c.className = 'ucur'; c.innerHTML = `<i></i><i></i><b>${brand()}</b>`;
+  document.body.appendChild(c); setTimeout(() => c.remove(), 1900);
+}
+
+Object.assign(ACT, {
+  wall: () => openWall(P(S.pid)),
+  playScenesSlow: () => { const p = P(S.pid); const sc = (p.scenes || []).filter(s => mediaById(p, s.mid)); openViewer(p, sc.map(s => mediaById(p, s.mid)), 0, false, { scenes: sc, auto: true, rate: .3 }); toast('สโลว์โมชั่น 0.3×'); }
+});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!window.crypto || !crypto.subtle) { document.getElementById('app').innerHTML = '<p style="padding:40px;color:#ECE6DA">ต้องเปิดผ่าน https เท่านั้น</p>'; }
