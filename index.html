@@ -928,6 +928,23 @@ button[data-a=tab][data-t=adult]::before{content:'';width:20px;height:20px;borde
 /* GOD rank-up: falling rose petals */
 .petal{position:fixed;top:-60px;z-index:120;width:26px;height:26px;background:center/contain no-repeat;pointer-events:none;animation:petalfall linear forwards}
 @keyframes petalfall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+.tbtn.tdice svg{display:none}
+.tbtn.tdice{background:var(--ix-dice) center/cover no-repeat!important;border-radius:24%!important;box-shadow:0 2px 10px #000a}
+.tbtn.tdice:active{transform:rotate(-20deg) scale(.9)}
+/* multi-line pills: no text spilling past rounded ends */
+.toast{border-radius:20px!important;max-width:min(86vw,360px)!important;line-height:1.45;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#whis{border-radius:22px!important;max-width:min(88vw,380px)!important}
+#whis .tx{min-width:0;overflow-wrap:anywhere}
+.tagq{max-width:100%;white-space:normal!important;text-align:left;line-height:1.35;height:auto!important;padding:8px 12px!important}
+.sbtn{min-width:0;overflow:hidden}
+.sbtn[data-a=playAll]{white-space:nowrap;font-size:13px;padding:0 10px;gap:6px}
+.lc-sub,.lc-tier{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tinfo .mono{overflow-wrap:anywhere}
+.ttop .tgbtn:not(.on){display:none}
+.ttabs{min-width:0;flex:1 1 auto;justify-content:center}
+.ttabs button{white-space:nowrap;font-size:15px}
+.ttabs button .mono{margin-left:3px}
+.ttop .tbtn{flex:0 0 auto}
 
 </style>
 </head>
@@ -4249,6 +4266,34 @@ renderBack = async function (p, im, coverIm) {
   holoSticker(g, R - 54, FY + 4, 54);
   if (DECO.pearls) { g.save(); g.translate(CW - 150, 120); g.rotate(.5); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 12; g.drawImage(DECO.pearls, -95, -90, 190, 180); g.restore(); }
   return present(cv, coverIm || im, t, 'MEMBER CARD · BACK', 'ห้ามเผยแพร่นอกสมาคม');
+};
+
+/* clip feed: random order in both tabs, dice button reshuffles */
+const TOKORD = {};
+function tokShuffled(src, list) {
+  const o = TOKORD[src];
+  if (!o || o.n !== list.length) {
+    const ids = list.map(x => x.m.id);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    TOKORD[src] = { n: list.length, rank: new Map(ids.map((id, i) => [id, i])) };
+  }
+  const r = TOKORD[src].rank;
+  return list.sort((a, b) => (r.get(a.m.id) ?? 1e9) - (r.get(b.m.id) ?? 1e9));
+}
+tokItems = function () {
+  let all;
+  if (S.tokSrc === 'loose') all = loose().media.map(m => ({ p: loose(), m }));
+  else { all = []; S.idx.people.filter(p => !p.hidden).forEach(p => p.media.forEach(m => { if (m.type === 'video') all.push({ p, m }); })); }
+  return tokShuffled(S.tokSrc, all);
+};
+ACT.tokShuffle = () => {
+  delete TOKORD[S.tokSrc]; S.tokI = 0; render();
+  const b = $('#tok'); if (b) b.scrollTop = 0;
+  toast('สุ่มลำดับคลิปใหม่แล้ว');
+};
+const _tokHTML_r = tokHTML;
+tokHTML = function () {
+  return _tokHTML_r().replace('<button class="tbtn" aria-label="กำแพงคลิป" data-a="clipWall">', `<button class="tbtn tdice" aria-label="สุ่มใหม่" data-a="tokShuffle">${ic('dice', 19)}</button><button class="tbtn" aria-label="กำแพงคลิป" data-a="clipWall">`);
 };
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
